@@ -1,0 +1,6 @@
+﻿# normalize line endings so the repo is not noisy on Windows checkouts
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.pbix binary

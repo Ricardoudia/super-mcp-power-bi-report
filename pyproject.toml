@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spb-powerbi-mcp"
+version = "0.1.0"
+description = "Super Power BI MCP: semantic model + PBIR report authoring with a design system, grid layout, design audit and SVG preview."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "SPB" }]
+keywords = ["powerbi", "pbip", "pbir", "mcp", "fabric", "report-design"]
+dependencies = []
+
+[project.scripts]
+spb-powerbi = "spb.server:main"
+
+[tool.setuptools]
+packages = ["spb"]
+
+[tool.setuptools.package-data]
+spb = ["*.json"]

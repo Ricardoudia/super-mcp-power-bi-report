@@ -1,0 +1,15 @@
+table Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 41f0c5a4-6f6b-4a01-9d5e-000000000011
+
+	column Month
+		dataType: string
+		lineageTag: 41f0c5a4-6f6b-4a01-9d5e-000000000012
+
+	column Date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 41f0c5a4-6f6b-4a01-9d5e-000000000013

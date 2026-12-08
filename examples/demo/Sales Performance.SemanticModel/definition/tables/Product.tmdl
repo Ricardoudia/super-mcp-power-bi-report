@@ -1,0 +1,9 @@
+table Product
+
+	column Name
+		dataType: string
+		lineageTag: 41f0c5a4-6f6b-4a01-9d5e-000000000021
+
+	column Category
+		dataType: string
+		lineageTag: 41f0c5a4-6f6b-4a01-9d5e-000000000022
