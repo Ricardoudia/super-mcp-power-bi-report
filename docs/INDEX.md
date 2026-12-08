@@ -7,7 +7,7 @@ referência completa continua no [README](../README.md).
 
 | Quero… | Leia | Exemplo |
 |---|---|---|
-| Instalar e registrar o MCP no cliente | README → *Instalação* e *Registro no cliente MCP* | — |
+| Instalar e registrar o MCP no meu cliente | README → *Instalação* e **Configurar em cada cliente** (Claude, Cursor, Codex, VS Code, Windsurf, DSH) | — |
 | Montar uma página do zero com grade | README → *O fluxo que importa* | `examples/build_demo.py` |
 | Reproduzir uma tela de referência | README → *Cenas: o fundo como dado* | `examples/build_reference_page.py` |
 | Fundo estilizado com conteúdo **só nativo** | README → *Cenas* + *Tools* | `examples/build_scene_native_page.py` |

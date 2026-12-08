@@ -47,7 +47,38 @@ pip install -e .
 spb-powerbi --list-tools      # catálogo
 ```
 
-## Registro no cliente MCP
+## Configurar em cada cliente
+
+O SPB fala **stdio** (JSON-RPC 2.0), sem variáveis de ambiente e sem dependências.
+Todos os clientes usam o mesmo comando; muda só o arquivo de configuração.
+
+Duas formas de apontar o comando:
+
+| Forma | Comando | Quando usar |
+|---|---|---|
+| A. direto do repositório | `python -m spb.server` + `cwd` no `spb-mcp` | sem instalar nada |
+| B. instalado | `pip install -e .` e depois `spb-powerbi` | cliente não aceita `cwd` |
+
+### Resumo de arquivos
+
+| Cliente | Arquivo |
+|---|---|
+| Claude Desktop | `claude_desktop_config.json` (em `%APPDATA%\Claude` no Windows) |
+| Claude Code | `claude mcp add` (grava no escopo escolhido) ou `.mcp.json` |
+| Cursor | `~/.cursor/mcp.json` (global) ou `.cursor/mcp.json` (projeto) |
+| Codex | `~/.codex/config.toml` ou `.codex/config.toml` (projeto confiável) |
+| VS Code (Copilot) | `.vscode/mcp.json` |
+| Windsurf | `~/.codeium/windsurf/mcp_config.json` |
+| Cline | MCP Servers → *Configure MCP Servers* (`cline_mcp_settings.json`) |
+| DeepSeek Harness | conector customizado (stdio) ou bundle de configuração |
+
+Os caminhos podem variar por versão do cliente; o bloco de configuração não.
+
+### Claude Desktop
+
+`%APPDATA%\Claude\claude_desktop_config.json` (Windows),
+`~/Library/Application Support/Claude/claude_desktop_config.json` (macOS),
+`~/.config/Claude/claude_desktop_config.json` (Linux):
 
 ```json
 {
@@ -61,7 +92,161 @@ spb-powerbi --list-tools      # catálogo
 }
 ```
 
-Qualquer cliente MCP serve (Claude Desktop, Codex, VS Code/Copilot, Cursor, DSH).
+Reinicie o app: as 30 tools aparecem no ícone de ferramentas.
+
+### Claude Code
+
+```bash
+# instala uma vez para todos os projetos
+pip install -e .
+claude mcp add spb-powerbi --scope user -- spb-powerbi
+
+# ou direto do repositório, escopo do projeto
+claude mcp add spb-powerbi -- python -m spb.server
+claude mcp list
+```
+
+`--` é obrigatório: separa as opções do `claude` do comando do servidor.
+O escopo `project` grava um `.mcp.json` versionável:
+
+```json
+{
+  "mcpServers": {
+    "spb-powerbi": {
+      "command": "python",
+      "args": ["-m", "spb.server"],
+      "cwd": "D:\\PROJETOSMCP\\mcp_power_bi_full\\spb-mcp"
+    }
+  }
+}
+```
+
+### Cursor
+
+`~/.cursor/mcp.json` (global) ou `.cursor/mcp.json` na raiz do projeto:
+
+```json
+{
+  "mcpServers": {
+    "spb-powerbi": {
+      "command": "python",
+      "args": ["-m", "spb.server"],
+      "cwd": "D:\\PROJETOSMCP\\mcp_power_bi_full\\spb-mcp"
+    }
+  }
+}
+```
+
+Depois: **Settings → MCP** e confirme o servidor verde.
+
+### Codex (CLI / IDE / app ChatGPT desktop)
+
+Os três compartilham o `config.toml`. Pela CLI:
+
+```bash
+codex mcp add spb-powerbi -- python -m spb.server
+codex mcp list
+```
+
+Ou em `~/.codex/config.toml` (ou `.codex/config.toml` de um projeto confiável):
+
+```toml
+[mcp_servers.spb-powerbi]
+command = "python"
+args = ["-m", "spb.server"]
+cwd = "D:\\PROJETOSMCP\\mcp_power_bi_full\\spb-mcp"
+startup_timeout_sec = 20
+```
+
+No TUI, `/mcp` lista os servidores ativos; no app desktop, **Settings → MCP servers**.
+
+### VS Code (Copilot Chat)
+
+`.vscode/mcp.json` (com `${workspaceFolder}` para não fixar caminho):
+
+```json
+{
+  "servers": {
+    "spb-powerbi": {
+      "type": "stdio",
+      "command": "python",
+      "args": ["-m", "spb.server"],
+      "cwd": "${workspaceFolder}/spb-mcp"
+    }
+  }
+}
+```
+
+O VS Code usa a chave `servers` (não `mcpServers`) e pede *Start* na primeira vez.
+
+### Windsurf
+
+`~/.codeium/windsurf/mcp_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "spb-powerbi": {
+      "command": "python",
+      "args": ["-m", "spb.server"],
+      "cwd": "D:\\PROJETOSMCP\\mcp_power_bi_full\\spb-mcp"
+    }
+  }
+}
+```
+
+Recarregue a janela; o servidor aparece em **Windsurf Settings → Cascade → MCP**.
+
+### Cline
+
+**MCP Servers → Configure MCP Servers** abre `cline_mcp_settings.json`; cole o mesmo
+bloco `mcpServers` acima e salve — o Cline reconecta sozinho.
+
+### DeepSeek Harness
+
+Dois caminhos:
+
+**1. Conector customizado (mais simples).** No painel de conectores do DSH, adicione um
+servidor **stdio** com `command: python`, `args: ["-m", "spb.server"]` e
+`cwd: D:\PROJETOSMCP\mcp_power_bi_full\spb-mcp`. As tools entram como
+`mcp__spb__*` na próxima mensagem.
+
+**2. Bundle de configuração (versionável).** Crie um bundle com `package.json` e um
+`cordis.patch.yml` que insere o cliente MCP já instalado:
+
+```yaml
+# cordis.patch.yml
+- insert:
+    - id: spb-mcp
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: spb
+        transport: stdio
+        command: python
+        args: ["-m", "spb.server"]
+        cwd: D:\PROJETOSMCP\mcp_power_bi_full\spb-mcp
+        failOnStartupError: true
+```
+
+Instale o bundle pelo gerenciador de plugins do DSH e confirme que as tools
+`mcp__spb__*` aparecem.
+
+### Verificar antes de culpar o cliente
+
+```bash
+python -m spb.server --list-tools     # lista as 30 tools (nome: descrição)
+```
+
+Se isso funciona no terminal, o servidor está ok — o problema é caminho/cwd na
+configuração do cliente.
+
+| Sintoma | Causa provável | Correção |
+|---|---|---|
+| servidor não sobe | `python` não está no PATH do cliente | use o caminho absoluto do executável (`where python`) |
+| `No module named spb` | `cwd` errado | aponte para a pasta que contém `spb/` |
+| tools não aparecem | cliente não reiniciado | reinicie o app ou recarregue a janela |
+| JSON inválido | `\` simples no Windows | escape como `\\` (JSON) — no TOML use `\\` ou aspas simples |
+| abre e fecha | faltou `-m` | o argumento é `-m` **e** `spb.server`, nessa ordem |
 
 ## O fluxo que importa
 
